@@ -24,13 +24,29 @@ versión nueva de Minecraft normalmente basta con actualizarlo. Opcional: Floodg
 
 ## Instalación
 
-1. `mvn clean verify`
-2. Copia `target/VanillaFX-1.0.0.jar` y PacketEvents a `plugins/`.
-3. Sube `target/VanillaFX-1.0.0-resourcepack.zip` a un enlace de descarga directa.
-4. En `plugins/VanillaFX/config.yml` pon `resource-pack.url` y `resource-pack.sha1` (el SHA-1 está
-   en `target/VanillaFX-1.0.0-resourcepack.zip.sha1`) y ejecuta `/inmersivo reload`.
+No hace falta compilar: el plugin y el resource pack ya están en `dist/`.
 
-Sin pack el plugin funciona igual: el martillo se ve como un pico de hierro y no hay asador.
+```bash
+git clone https://github.com/yoezequiel/VanillaFX.git
+cd VanillaFX
+./instalar.sh /ruta/a/tu/servidor
+```
+
+Reinicia el servidor y entra con `/inmersivo`. El script copia el plugin y descarga PacketEvents
+si no lo tienes.
+
+**A mano (Windows):** copia `dist/VanillaFX.jar` a `plugins/` y añade
+[PacketEvents](https://modrinth.com/plugin/packetevents).
+
+**Resource pack:** la configuración por defecto ya apunta al zip de `dist/` publicado en GitHub,
+con su SHA-1; no tienes que alojar nada. Para usar otro enlace, cambia `resource-pack.url` y
+`resource-pack.sha1` en `plugins/VanillaFX/config.yml` y ejecuta `/inmersivo reload`. Sin pack el
+plugin funciona igual: el martillo se ve como un pico de hierro y no hay asador.
+
+**Actualizar:** `git pull` y vuelve a ejecutar el script. Tu `config.yml` no se sobrescribe.
+
+**Compilar desde el código:** `mvn clean verify` (JDK 17 o superior); el jar y el zip salen en
+`target/`.
 
 ## Comandos
 

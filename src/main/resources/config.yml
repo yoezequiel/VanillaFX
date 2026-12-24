@@ -1,8 +1,8 @@
 resource-pack:
-  # Enlace DIRECTO al zip (target/VanillaFX-<version>-resourcepack.zip). Vacio = no se envia pack.
-  url: ""
+  # Enlace DIRECTO al zip. Por defecto, el publicado en este repositorio (dist/). Vacio = sin pack.
+  url: "https://raw.githubusercontent.com/yoezequiel/VanillaFX/6b8bee2dad77ac4fdccb9c67a1003387942f58d7/dist/VanillaFX-resourcepack.zip"
   # SHA-1 del zip (40 caracteres hex), para que el cliente lo cachee.
-  sha1: ""
+  sha1: "3ecf15756472ec218b824f9e564903b1976a7e60"
 
 # Radio (bloques) en el que se envian entidades virtuales.
 radius: 28
