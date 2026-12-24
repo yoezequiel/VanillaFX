@@ -11,6 +11,7 @@
         <!-- Java 17 y la API mas antigua soportada: el mismo jar sirve de 1.19.4 en adelante. -->
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.build.outputTimestamp>2026-12-24T00:00:00Z</project.build.outputTimestamp>
         <paper.version>1.19.4-R0.1-SNAPSHOT</paper.version>
     </properties>
 
