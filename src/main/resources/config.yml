@@ -19,9 +19,9 @@ modules:
   fogatas: true
 
 cofres:
-  # Agacharse + click derecho con la mano vacia abre el cofre sin GUI y permite sacar items a click.
-  # Nota: los plugins de registro (CoreProtect, etc.) NO ven estas extracciones.
-  direct-take: true
+  # Con /inmersivo activo, click derecho abre el cofre sin GUI. false = GUI vanilla de siempre.
+  # Nota: los plugins de registro (CoreProtect, etc.) NO ven lo que se saca o guarda sin GUI.
+  sin-gui: true
   session-seconds: 30
 
 # Nivel de luz (1-15) por material en mano. Los nombres que no existan en tu version se ignoran.

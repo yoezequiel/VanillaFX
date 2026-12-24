@@ -24,6 +24,12 @@ class ChestLayoutTest {
     }
 
     @Test
+    void hitboxesStickOutOfTheChestAndSurroundTheItem() {
+        assertTrue(ChestLayout.HITBOX_Y >= ChestLayout.BLOCK_TOP);
+        assertEquals(ChestLayout.HITBOX_Y + ChestLayout.HITBOX_HEIGHT / 2, ChestLayout.ITEM_Y, 1e-6);
+    }
+
+    @Test
     void firstSlotIsBackLeftSeenFromTheFront() {
         // Frente al sur (+Z): quien mira hacia el norte tiene el oeste (-X) a su izquierda.
         double[] o = ChestLayout.offset(0, 0, 1);

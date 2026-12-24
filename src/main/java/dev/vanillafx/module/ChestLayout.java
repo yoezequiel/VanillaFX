@@ -2,6 +2,17 @@ package dev.vanillafx.module;
 
 /** Posicion de cada uno de los 27 huecos sobre un bloque de cofre (rejilla 9x3). */
 public final class ChestLayout {
+    /**
+     * El cliente sigue usando la caja cerrada del cofre (hasta 0.875) para apuntar, aunque la tapa
+     * este abierta. Las hitboxes deben quedar por encima o el click siempre daria en el bloque.
+     */
+    public static final double BLOCK_TOP = 0.875;
+    public static final float HITBOX_WIDTH = 0.08f;
+    public static final float HITBOX_HEIGHT = 0.12f;
+    public static final double HITBOX_Y = 0.88;
+    /** Altura del item: el centro de su hitbox, para que apuntar al dibujo sea apuntar al hueco. */
+    public static final double ITEM_Y = HITBOX_Y + HITBOX_HEIGHT / 2;
+
     private ChestLayout() {
     }
 

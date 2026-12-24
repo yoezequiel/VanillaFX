@@ -37,17 +37,17 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Contenido 3D de cofres abiertos y modo "sin GUI".
+ * Contenido 3D de cofres abiertos. Con el modo activo, click derecho abre el cofre sin GUI:
+ * click en un hueco saca, coloca o intercambia; click en el cofre guarda lo de la mano o lo cierra.
  * Los displays son proyecciones: el unico inventario es el del bloque real.
  */
 public final class ChestModule implements Module {
     private static final class Session {
         final List<Block> blocks;
-        final long expiresAt;
+        long expiresAt;
 
-        Session(List<Block> blocks, long expiresAt) {
+        Session(List<Block> blocks) {
             this.blocks = blocks;
-            this.expiresAt = expiresAt;
         }
     }
 
@@ -57,6 +57,8 @@ public final class ChestModule implements Module {
     private final Map<Block, Set<UUID>> open = new HashMap<>();
     private final Map<UUID, Session> sessions = new HashMap<>();
     private final Map<UUID, Long> lastClick = new HashMap<>();
+    /** Con el boton mantenido el cliente repite el click: evita abrir y cerrar en bucle. */
+    private final Map<UUID, Long> lastBlockClick = new HashMap<>();
 
     public ChestModule(VanillaFXPlugin plugin, Access access) {
         this.plugin = plugin;
@@ -82,7 +84,9 @@ public final class ChestModule implements Module {
                 }
             }
         }
-        for (Block block : open.keySet()) {
+        Set<Block> others = new HashSet<>(open.keySet());
+        sessions.values().forEach(s -> others.addAll(s.blocks));
+        for (Block block : others) {
             if (block.getWorld() == viewer.getWorld()
                     && block.getLocation().distanceSquared(viewer.getLocation()) <= r2 && done.add(block)) {
                 render(block, false, out);
@@ -102,21 +106,24 @@ public final class ChestModule implements Module {
         }
         double yaw = Math.toDegrees(Math.atan2(fx, fz));
         for (int slot = 0; slot < Math.min(27, inv.getSize()); slot++) {
+            double[] o = ChestLayout.offset(slot, fx, fz);
+            double x = block.getX() + 0.5 + o[0], z = block.getZ() + 0.5 + o[1];
+            double y = block.getY() + ChestLayout.ITEM_Y;
+            String base = "chest:" + block.getX() + "," + block.getY() + "," + block.getZ() + ":" + slot;
+            // Los huecos vacios tambien son clicables, para poder colocar.
+            if (clickable) {
+                out.add(Spec.hitbox(base + ":hit", x, block.getY() + ChestLayout.HITBOX_Y, z,
+                        ChestLayout.HITBOX_WIDTH, ChestLayout.HITBOX_HEIGHT));
+            }
             ItemStack item = inv.getItem(slot);
-            if (item == null || item.getType().isAir()) {
+            if (empty(item)) {
                 continue;
             }
             ItemStack icon = item.clone();
             icon.setAmount(1);
-            double[] o = ChestLayout.offset(slot, fx, fz);
-            double x = block.getX() + 0.5 + o[0], y = block.getY() + 0.66, z = block.getZ() + 0.5 + o[1];
-            String base = "chest:" + block.getX() + "," + block.getY() + "," + block.getZ() + ":" + slot;
             boolean solid = icon.getType().isBlock() && icon.getType().isSolid();
             Quat rotation = solid ? Quat.rotY(yaw) : Quat.rotY(yaw).mul(Quat.rotX(90));
             out.add(Spec.display(base, icon, x, y, z, Vec.all(solid ? 0.14f : 0.12f), rotation, 4));
-            if (clickable) {
-                out.add(Spec.hitbox(base + ":hit", x, y - 0.04, z, 0.08f, 0.12f));
-            }
         }
     }
 
@@ -194,19 +201,17 @@ public final class ChestModule implements Module {
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         Block block = event.getClickedBlock();
-        if (access.probing() || event.getAction() != Action.RIGHT_CLICK_BLOCK
-                || event.getHand() != EquipmentSlot.HAND || block == null
+        if (access.probing() || event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null
                 || event.useInteractedBlock() == Event.Result.DENY
-                || !plugin.getConfig().getBoolean("cofres.direct-take", true)
-                || !plugin.active(player, Feature.COFRES) || !player.isSneaking()
-                || !player.getInventory().getItemInMainHand().getType().isAir()
+                || !plugin.getConfig().getBoolean("cofres.sin-gui", true)
+                || !plugin.active(player, Feature.COFRES)
                 || !(block.getState() instanceof Chest chest)) {
             return;
         }
-        Session current = sessions.get(player.getUniqueId());
-        if (current != null && current.blocks.contains(block)) {
-            event.setCancelled(true);
-            end(player);
+        ItemStack held = player.getInventory().getItemInMainHand();
+        // Igual que en vanilla: agachado con algo en la mano no se abre, se coloca (tolvas, carteles).
+        if (player.isSneaking()
+                && !(empty(held) && empty(player.getInventory().getItemInOffHand()))) {
             return;
         }
         // Cofres bloqueados, con loot sin generar o tapados: que actue vanilla.
@@ -220,11 +225,61 @@ public final class ChestModule implements Module {
             }
         }
         event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Long last = lastBlockClick.put(player.getUniqueId(), now);
+        if (last != null && now - last < 300) {
+            return;
+        }
+        Session current = session(player);
+        if (current != null && current.blocks.contains(block)) {
+            if (empty(held)) {
+                end(player);
+            } else {
+                store(player, current, block);
+            }
+            return;
+        }
         end(player);
-        long seconds = plugin.getConfig().getLong("cofres.session-seconds", 30);
-        sessions.put(player.getUniqueId(), new Session(blocks, System.currentTimeMillis() + seconds * 1000));
+        Session opened = new Session(blocks);
+        keepAlive(opened);
+        sessions.put(player.getUniqueId(), opened);
         chest.open();
         plugin.refreshSoon();
+    }
+
+    /** Guarda lo de la mano donde quepa, empezando por la mitad clicada. */
+    private void store(Player player, Session session, Block clicked) {
+        List<Block> order = new ArrayList<>(session.blocks);
+        order.remove(clicked);
+        order.add(0, clicked);
+        ItemStack rest = player.getInventory().getItemInMainHand().clone();
+        int before = rest.getAmount();
+        for (Block half : order) {
+            Inventory inv = inventory(half);
+            if (rest == null || inv == null) {
+                continue;
+            }
+            Map<Integer, ItemStack> leftover = inv.addItem(rest.clone());
+            rest = leftover.isEmpty() ? null : leftover.values().iterator().next();
+        }
+        player.getInventory().setItemInMainHand(rest);
+        if (rest == null || rest.getAmount() < before) {
+            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.6f, 0.8f);
+        }
+        keepAlive(session);
+        plugin.refreshSoon();
+    }
+
+    private void keepAlive(Session session) {
+        long seconds = plugin.getConfig().getLong("cofres.session-seconds", 30);
+        session.expiresAt = System.currentTimeMillis() + seconds * 1000;
+    }
+
+    private static boolean empty(ItemStack item) {
+        return item == null || item.getType().isAir();
     }
 
     /** Sesion vigente, cerrandola si ya no tiene sentido. */
@@ -261,6 +316,7 @@ public final class ChestModule implements Module {
     public void release(Player viewer) {
         end(viewer);
         lastClick.remove(viewer.getUniqueId());
+        lastBlockClick.remove(viewer.getUniqueId());
     }
 
     /** Click sobre la hitbox de un hueco. Corre en el hilo principal. */
@@ -291,7 +347,7 @@ public final class ChestModule implements Module {
             fz = d.getFacing().getModZ();
         }
         double[] o = ChestLayout.offset(slot, fx, fz);
-        Location target = block.getLocation().add(0.5 + o[0], 0.66, 0.5 + o[1]);
+        Location target = block.getLocation().add(0.5 + o[0], ChestLayout.ITEM_Y, 0.5 + o[1]);
         if (!access.canUse(player, block, s.blocks, target)) {
             player.sendMessage(ChatColor.RED + "No puedes usar ese cofre.");
             end(player);
@@ -302,17 +358,41 @@ public final class ChestModule implements Module {
         if (inv == null) {
             return;
         }
-        ItemStack item = inv.getItem(slot);
-        if (item == null || item.getType().isAir()) {
-            plugin.refreshSoon();
-            return;
-        }
-        Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-        ItemStack rest = leftover.isEmpty() ? null : leftover.values().iterator().next();
-        inv.setItem(slot, rest);
-        if (rest == null || rest.getAmount() < item.getAmount()) {
-            player.playSound(target, Sound.ENTITY_ITEM_PICKUP, 0.6f, 1.2f);
-        }
+        keepAlive(s);
+        transfer(player, inv, slot, target);
         plugin.refreshSoon();
+    }
+
+    /** Como un click en la GUI: sacar, colocar, apilar o intercambiar con la mano principal. */
+    private void transfer(Player player, Inventory inv, int slot, Location at) {
+        ItemStack item = inv.getItem(slot);
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (empty(held)) {
+            if (empty(item)) {
+                return;
+            }
+            Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
+            ItemStack rest = leftover.isEmpty() ? null : leftover.values().iterator().next();
+            inv.setItem(slot, rest);
+        } else if (empty(item)) {
+            inv.setItem(slot, held.clone());
+            player.getInventory().setItemInMainHand(null);
+        } else if (item.isSimilar(held)) {
+            int moved = Math.min(held.getAmount(), item.getMaxStackSize() - item.getAmount());
+            if (moved <= 0) {
+                return;
+            }
+            ItemStack merged = item.clone();
+            merged.setAmount(item.getAmount() + moved);
+            ItemStack rest = held.clone();
+            rest.setAmount(held.getAmount() - moved);
+            inv.setItem(slot, merged);
+            player.getInventory().setItemInMainHand(rest.getAmount() == 0 ? null : rest);
+        } else {
+            ItemStack out = item.clone();
+            inv.setItem(slot, held.clone());
+            player.getInventory().setItemInMainHand(out);
+        }
+        player.playSound(at, Sound.ENTITY_ITEM_PICKUP, 0.6f, 1.2f);
     }
 }

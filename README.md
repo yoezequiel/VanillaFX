@@ -48,9 +48,18 @@ Floodgate, no hay forma de detectarlos.
 
 ## Qué hace cada efecto
 
-- **Cofres:** mientras un cofre está abierto, los jugadores cercanos con el modo activo ven su
-  contenido dentro. Con **agacharse + click derecho con la mano vacía** se abre sin GUI: un click
-  sobre un ítem saca el montón. Se cierra al repetir el gesto, alejarse o pasados 30 s.
+- **Cofres:** con el modo activo, **click derecho** abre el cofre sin GUI y el contenido flota
+  sobre él. Los jugadores cercanos con el modo activo también lo ven. Para volver a la GUI normal:
+  `/inmersivo` (todo) o `/inmersivo cofres` (solo cofres).
+
+  | Click derecho en... | Mano vacía | Con un ítem |
+  |---|---|---|
+  | un hueco ocupado | saca el montón | apila si es igual; si no, intercambia |
+  | un hueco libre | nada | coloca el montón |
+  | el cofre | lo cierra | guarda el montón donde quepa |
+
+  Se cierra también al alejarse o tras 30 s sin usarlo. Agachado con algo en la mano se comporta
+  como vanilla (colocar tolvas, carteles...). No se pueden dividir montones: para eso usa la GUI.
 - **Ítems caídos:** cuando se posan, se ven acostados en el suelo. La recogida es la de vanilla.
 - **Luces:** un bloque `LIGHT` que solo existe en el cliente sigue a quien lleva una fuente de luz.
 - **Estaciones:** lo que pones en un yunque o mesa de crafteo aparece encima; al fabricar, un
@@ -63,10 +72,10 @@ Floodgate, no hay forma de detectarlos.
   cofre y un `PlayerInteractEvent`, que WorldGuard, RedProtect y similares cancelan si no hay
   permiso. Se probó con un plugin de protección de prueba, **no** con WorldGuard ni RedProtect
   reales: compruébalo en tu servidor antes de abrirlo al público.
-- El ítem se mueve del inventario real en el hilo principal; los displays son solo dibujos.
+- Los ítems se mueven en el inventario real en el hilo principal; los displays son solo dibujos.
 - Los cofres con loot sin generar no se muestran ni se abren sin GUI.
-- **Los registros tipo CoreProtect no ven las extracciones sin GUI.** Si los necesitas, pon
-  `cofres.direct-take: false`.
+- **Los registros tipo CoreProtect no ven lo que se saca o se guarda sin GUI**, que es la forma
+  normal de usar cofres con el modo activo. Si necesitas ese registro, pon `cofres.sin-gui: false`.
 
 ## Limitaciones conocidas
 
