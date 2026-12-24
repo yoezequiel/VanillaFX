@@ -1,0 +1,11 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0">
+    <id>resourcepack</id>
+    <formats><format>zip</format></formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+    <fileSets>
+        <fileSet>
+            <directory>resourcepack</directory>
+            <outputDirectory>/</outputDirectory>
+        </fileSet>
+    </fileSets>
+</assembly>

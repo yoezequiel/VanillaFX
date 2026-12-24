@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "minecraft:item/flint" },
+  "overrides": [
+    { "predicate": { "custom_model_data": 7770001 }, "model": "vanillafx:item/hammer" },
+    { "predicate": { "custom_model_data": 7770002 }, "model": "vanillafx:item/spit" },
+    { "predicate": { "custom_model_data": 7770003 }, "model": "vanillafx:item/flint_plain" }
+  ]
+}

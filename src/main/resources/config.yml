@@ -1,0 +1,45 @@
+resource-pack:
+  # Enlace DIRECTO al zip (target/VanillaFX-<version>-resourcepack.zip). Vacio = no se envia pack.
+  url: ""
+  # SHA-1 del zip (40 caracteres hex), para que el cliente lo cachee.
+  sha1: ""
+
+# Radio (bloques) en el que se envian entidades virtuales.
+radius: 28
+# Tope de entidades virtuales por jugador. Tienen prioridad las mas cercanas.
+max-entities-per-player: 150
+# Cada cuantos ticks se refresca la escena de cada jugador.
+update-interval-ticks: 4
+
+modules:
+  cofres: true
+  items: true
+  luces: true
+  estaciones: true
+  fogatas: true
+
+cofres:
+  # Agacharse + click derecho con la mano vacia abre el cofre sin GUI y permite sacar items a click.
+  # Nota: los plugins de registro (CoreProtect, etc.) NO ven estas extracciones.
+  direct-take: true
+  session-seconds: 30
+
+# Nivel de luz (1-15) por material en mano. Los nombres que no existan en tu version se ignoran.
+luces:
+  TORCH: 14
+  SOUL_TORCH: 10
+  REDSTONE_TORCH: 7
+  COPPER_TORCH: 14
+  LANTERN: 15
+  SOUL_LANTERN: 10
+  COPPER_LANTERN: 15
+  GLOWSTONE: 15
+  SEA_LANTERN: 15
+  SHROOMLIGHT: 15
+  JACK_O_LANTERN: 15
+  OCHRE_FROGLIGHT: 15
+  VERDANT_FROGLIGHT: 15
+  PEARLESCENT_FROGLIGHT: 15
+  END_ROD: 14
+  LAVA_BUCKET: 15
+  GLOW_BERRIES: 8

@@ -1,0 +1,19 @@
+name: VanillaFX
+version: ${project.version}
+main: dev.vanillafx.VanillaFXPlugin
+api-version: '1.19'
+description: Efectos inmersivos 100% client-side (cofres, items, estaciones, luces)
+depend: [packetevents]
+softdepend: [floodgate, ViaVersion, WorldGuard, RedProtect]
+commands:
+  inmersivo:
+    description: Activa o desactiva el modo inmersivo
+    usage: /inmersivo [on|off|cofres|items|luces|estaciones|fogatas|debug|reload]
+    aliases: [vanillafx, vfx]
+permissions:
+  vanillafx.use:
+    description: Permite usar /inmersivo
+    default: true
+  vanillafx.admin:
+    description: Permite /inmersivo debug y reload
+    default: op

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": { "type": "minecraft:model", "model": "minecraft:item/flint" },
+    "entries": [
+      { "threshold": 7770001, "model": { "type": "minecraft:model", "model": "vanillafx:item/hammer" } },
+      { "threshold": 7770002, "model": { "type": "minecraft:model", "model": "vanillafx:item/spit" } },
+      { "threshold": 7770003, "model": { "type": "minecraft:model", "model": "minecraft:item/flint" } }
+    ]
+  }
+}

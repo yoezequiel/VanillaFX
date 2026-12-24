@@ -1,0 +1,15 @@
+{
+  "textures": { "0": "vanillafx:item/hammer", "particle": "vanillafx:item/hammer" },
+  "elements": [
+    { "from": [7, 0, 7], "to": [9, 11, 9],
+      "faces": {
+        "north": { "uv": [0, 8, 2, 16], "texture": "#0" }, "south": { "uv": [0, 8, 2, 16], "texture": "#0" },
+        "east": { "uv": [0, 8, 2, 16], "texture": "#0" }, "west": { "uv": [0, 8, 2, 16], "texture": "#0" },
+        "down": { "uv": [0, 14, 2, 16], "texture": "#0" } } },
+    { "from": [4, 11, 6], "to": [12, 15, 10],
+      "faces": {
+        "north": { "uv": [0, 0, 8, 4], "texture": "#0" }, "south": { "uv": [0, 0, 8, 4], "texture": "#0" },
+        "east": { "uv": [0, 0, 4, 4], "texture": "#0" }, "west": { "uv": [0, 0, 4, 4], "texture": "#0" },
+        "up": { "uv": [0, 0, 8, 4], "texture": "#0" }, "down": { "uv": [0, 0, 8, 4], "texture": "#0" } } }
+  ]
+}
